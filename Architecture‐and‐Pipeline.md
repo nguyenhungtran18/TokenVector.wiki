@@ -32,6 +32,8 @@ Quy trình biên dịch của TokenVector là pipeline đa tầng (multi-stage),
 +---------+---------+
 | Standalone (.exe) |  <-- PE binary siêu nhẹ, zero CRT/Python dependency
 +-------------------+
+```
+
 ## 2. Pipeline Stages
 Stage 1: Lexical Analysis (Lexer)
 Đọc file mã nguồn .tkv dưới dạng UTF-8 stream.
