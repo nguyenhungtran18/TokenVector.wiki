@@ -14,7 +14,7 @@ Trình biên dịch TokenVector tận dụng trực tiếp công cụ `ilasm.exe
   C:\Windows\Microsoft.NET\Framework64\v4.0.30319\ilasm.exe
 Môi trường: Thêm đường dẫn chứa ilasm.exe và file nhị phân tkv.exe vào biến môi trường PATH hệ thống.
 
-2. CLI Usage & Syntax
+## 2. CLI Usage & Syntax
 Cú pháp lệnh cơ bản:
 ```
 tkv [options] <source.tkv>
@@ -35,7 +35,7 @@ Flag / Option | Mô tả chi tiết
 </body>
 </html>
 
-3. Practical Build Workflows
+## 3. Practical Build Workflows
 🔹 Build ứng dụng dòng lệnh (Console Executable)
 Biên dịch file .tkv thông thường:
 ```
@@ -53,7 +53,7 @@ tkv --emit-il main.tkv
 ```
 Lệnh này sẽ tạo ra file main.il dạng plain text để lập trình viên audit và debug.
 
-4. Troubleshooting & Debugging
+## 4. Troubleshooting & Debugging
 Lỗi ilasm.exe: command not found: Kiểm tra đường dẫn .NET Framework v4.0.30319 trong PATH của hệ thống.
 
 Lỗi Invalid IL Opcode / Verification Error: Sử dụng cờ --emit-il, mở file .il bằng text editor để kiểm tra tính toàn vẹn của stack offset và kiểu dữ liệu tại nhãn bị lỗi.
