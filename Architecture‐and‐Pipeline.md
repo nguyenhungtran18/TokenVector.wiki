@@ -35,37 +35,40 @@ Quy trình biên dịch của TokenVector là pipeline đa tầng (multi-stage),
 ```
 
 ## 2. Pipeline Stages
-Stage 1: Lexical Analysis (Lexer)
-Đọc file mã nguồn .tkv dưới dạng UTF-8 stream.
+---
 
-Xử lý thụt đầu dòng (Indentation/Dedentation) giống Python để xác định khối lệnh (block_begin, block_end).
+### 🔹 Stage 1: Lexical Analysis (Lexer)
+* **Input Stream:** Đọc file mã nguồn `.tkv` dưới dạng UTF-8 stream.
+* **Indentation Handling:** Tự động theo dõi độ thụt lề để phát sinh token xác định phạm vi khối lệnh (`INDENT` / `DEDENT`).
+* **Tokenization:** Phân rã mã nguồn thành luồng token định danh:
+  * *Literals:* Số nguyên, chuỗi, boolean.
+  * *Type Identifiers:* `int`, `long`, `float`, `bool`, `str`, `void`.
+  * *Operators:* Toán tử số học (`+`, `-`, `*`, `/`) và so sánh logic (`==`, `!=`, `<`, `>`).
 
-Phân tích và tạo luồng token định danh: literals (số nguyên, chuỗi, boolean), kiểu dữ liệu (int, str, void), toán tử số học và so sánh.
+---
 
-Stage 2: Parsing & Type Checking
-Xây dựng cây cú pháp trừu tượng (Abstract Syntax Tree - AST) một chiều, không backtracking để tối ưu tốc độ phân tích.
+### 🔹 Stage 2: Parsing & Type Checking
+* **Deterministic AST Generation:** Xây dựng Abstract Syntax Tree một chiều (Single-pass), không backtracking nhằm tối đa hóa tốc độ phân tích.
+* **Static Type Validator:** Rà soát và bắt buộc tương thích kiểu dữ liệu ngay tại compile-time (ngăn chặn gán sai kiểu, kiểm tra khớp số lượng và kiểu của tham số).
+* **Symbol Table Resolution:** Quản lý ánh xạ biến cục bộ (`local index`), đối số hàm (`argument index`), và các chữ ký hàm ngoại vi P/Invoke.
 
-Type Validator: Kiểm tra tính hợp lệ của kiểu dữ liệu ngay tại compile-time (ví dụ: không cho phép gán str cho int, kiểm tra đúng số lượng và kiểu của tham số khi gọi hàm).
+---
 
-Scope & Symbol Table: Quản lý bảng ký hiệu biến cục bộ (local index), tham số hàm (argument index), và các phương thức ngoại vi (P/Invoke extern).
+### 🔹 Stage 3: CIL Instruction Emitter (Backend)
+* **Direct Instruction Mapping:** Duyệt cây AST và sinh trực tiếp các chỉ lệnh CIL/MSIL dạng plain text:
+  * *Stack operations:* `ldc.i4`, `ldstr`, `ldloc`, `ldarg`, `stloc`.
+  * *Computation & Dispatch:* `add`, `sub`, `call`, `callvirt`.
+  * *Branching logic:* Tự động sinh nhãn rẽ nhánh và offset tương đối (`br`, `brtrue`, `brfalse`, `ble.s`).
+* **Stack Optimization:** Tự động tính toán dung lượng đỉnh stack (`.maxstack`) cần thiết cho mỗi phương thức để tinh gọn kích thước nhị phân.
 
-Stage 3: CIL Instruction Emitter (Backend)
-Chuyển đổi các node trên AST trực tiếp thành các chỉ lệnh dạng văn bản (plain text) của CIL Assembly:
+---
 
-Nạp biến/giá trị lên stack: ldc.i4, ldstr, ldloc, ldarg.
+### 🔹 Stage 4: Native IL Assembly
+* **Native Compilation:** Gọi trực tiếp assembler `ilasm.exe` của .NET Framework để đóng gói file text `.il` thành file nhị phân thực thi chuẩn PE:
+  ```cmd
+  ilasm /exe /output:tv-downloader.exe output.il
 
-Thực thi phép tính/gọi hàm: add, sub, call, callvirt.
-
-Điều khiển rẽ nhánh: sinh tự động các nhãn rẽ nhánh (br, brtrue, brfalse, ble.s).
-
-Tự động tính toán dung lượng stack cần thiết (.maxstack) để tối ưu kích thước file nhị phân.
-
-Stage 4: Native IL Assembly
-Sử dụng ilasm.exe (sẵn có trong Windows .NET Framework) để đóng gói file .il thành file thực thi độc lập (.exe):
-
-DOS
-ilasm /exe /output:output.exe source.il
-Không nhúng interpreter hoặc runtime nặng, tạo ra nhị phân cực nhẹ (~20-30 KB).
+Zero Dependency: Nhị phân đầu ra chạy độc lập (Standalone), không cần cài đặt Python interpreter hay runtime bên thứ ba, kích thước chỉ ~20–30 KB.
 
 ## 3. Core Design Principles
 Zero Heavy Dependencies: Loại bỏ hoàn toàn sự phụ thuộc vào Python interpreter hoặc Visual C++ Redistributable khi chạy ứng dụng cuối.
