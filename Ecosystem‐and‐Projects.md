@@ -7,15 +7,39 @@ Hệ sinh thái các công cụ, ứng dụng thực tế và thư viện chuẩ
 ## 1. Flagship Projects
 
 ### 🎬 TokenVector Media Downloader
-Ứng dụng tải media và phụ đề/transcript YouTube siêu nhẹ, độc lập hoàn toàn và tối ưu tài nguyên hệ thống.
-
+Công cụ tải media và trích xuất phụ đề/transcript YouTube siêu nhẹ, độc lập và tối ưu tài nguyên.
 * **Key Specifications:**
   * **Kích thước nhị phân:** Siêu nhỏ gọn (~28 KB).
-  * **Zero Heavy Dependencies:** Không cần Python runtime, không phụ thuộc FFmpeg cồng kềnh cho các tác vụ lấy transcript/phụ đề.
-  * **Subsystems:** Cung cấp cả 2 phiên bản giao diện đồ họa (`tv-downloader-gui.exe`) và giao diện dòng lệnh (`tv-downloader-cli.exe`).
-* **Kiến trúc xây dựng:**
-  * Toàn bộ logic mạng và parsing được viết bằng cú pháp `.tkv`.
-  * Giao diện GUI được xây dựng thông qua P/Invoke trực tiếp vào các hàm Win32 API (`user32.dll`, `gdi32.dll`), loại bỏ chi phí trung gian của các framework nặng.
+  * **Zero Dependency:** Chạy native, không phụ thuộc môi trường ngoài hay FFmpeg cho tác vụ transcript.
+  * **Subsystems:** Cung cấp cả 2 phiên bản giao diện đồ họa (`tv-downloader-gui.exe`) và dòng lệnh (`tv-downloader-cli.exe`).
+* **Kiến trúc:** Toàn bộ logic mạng, parsing chuỗi viết bằng cú pháp `.tkv`, giao diện Win32 native gọi qua P/Invoke (`user32.dll`, `gdi32.dll`).
+
+---
+
+### 🔑 PasswordAdmin (Enterprise Credential Vault & Smart Generator v2.0.0)
+Hệ thống quản lý mật khẩu doanh nghiệp và kho lưu trữ thông tin xác thực cục bộ (Local-first & Zero-knowledge) được xây dựng hoàn toàn bằng ngôn ngữ cốt lõi **TokenVector (.tkv)**.
+* **Key Specifications:**
+  * **O(1) Inverted Index Lookup:** Động cơ tìm kiếm đảo chỉ mục viết bằng TokenVector, tra cứu danh mục và tài khoản với độ trễ dưới 1 mili-giây, không quét tuần tự O(N).
+  * **Zero-Knowledge & Full Sovereignty:** Toàn bộ khóa chính (Master Vault Key) và cơ sở dữ liệu mã hóa (`vault.tkvdb`) được xử lý cục bộ trên bare-metal qua SHA-256 / PBKDF2; không gửi telemetry ra ngoài.
+  * **Hardware-Backed CSPRNG:** Bộ tạo mật khẩu ngẫu nhiên đạt chuẩn mật mã lấy entropy trực tiếp từ phần cứng hệ điều hành.
+  * **10-Second Auto-Purge Clipboard:** Bộ đếm thời gian cứng tự động ghi đè và dọn sạch bộ nhớ đệm clipboard sau 10.000 ms để chống mã độc theo dõi.
+  * **AOT Native Compilation:** Biên dịch Ahead-Of-Time qua `tkvc.exe` thành file nhị phân PE độc lập (`PasswordAdmin.exe`) chỉ **~30 KB** với cold-start tức thì.
+* **Kiến trúc & Tệp nguồn:**
+  * Tách module rõ ràng hoàn toàn bằng `.tkv`: `crypto_engine.tkv`, `token_vector_engine.tkv`, `vault_repository.tkv`, `models.tkv`, `ui_desktop.tkv`.
+  * Hỗ trợ kiến trúc giao diện kép: Web UI trực quan không cần server backend (`index.html`) kết hợp bộ thực thi CLI/Desktop native.
+
+---
+
+### 🕸️ CodeGraph v2.0 (Deterministic Architecture & Context Engine)
+Động cơ phân tích tĩnh kiến trúc mã nguồn thế hệ mới và cung cấp ngữ cảnh chính xác tuyệt đối cho các AI Coding Assistants (Cursor, Windsurf, Claude Desktop, VSCode).
+* **Key Specifications:**
+  * **Tốc độ vượt trội:** Quét hơn 800 files mã nguồn trong **< 0.8 giây**, nhanh hơn 15x–50x so với các công cụ Vector Search / Legacy AST.
+  * **100% Deterministic & Zero Hallucination:** Xây dựng đồ thị tri thức (Knowledge Graph) ánh xạ chính xác lời gọi hàm, kế thừa lớp, import module; hỗ trợ truy vết ngược 2 tầng (`analyze_impact`).
+  * **Tối ưu tài nguyên:** Chỉ tiêu tốn **~8 MB RAM**, không cần cơ sở dữ liệu ngầm (Neo4j, KuzuDB); tiết kiệm đến 92% token AI nhờ cơ chế đóng gói ngữ cảnh phẫu thuật (`get_optimal_context`).
+  * **100% Local & Offline:** Mã nguồn được phân tích hoàn toàn trên máy cục bộ, không đẩy code lên cloud.
+* **Kiến trúc & Tích hợp:**
+  * Xây dựng trên nền tảng **TokenVector (.tkv)**, vận hành thông qua runtime nhị phân `pytok.exe` và `CodeGraph_MCP.exe`.
+  * Tích hợp giao thức chuẩn **Model Context Protocol (MCP)** và tự động xuất giao diện trực quan hóa **3D Interactive Obsidian-Style Graph**.
 
 ---
 
