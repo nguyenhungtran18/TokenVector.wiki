@@ -1,4 +1,3 @@
-Markdown
 # TokenVector Compiler Architecture & Pipeline
 
 Tài liệu chi tiết về kiến trúc hệ thống và quy trình biên dịch (pipeline) từ mã nguồn Python-like `.tkv` sang mã máy PE `.exe` thông qua trung gian CIL (Common Intermediate Language) và native assembler `ilasm.exe`.
@@ -33,7 +32,7 @@ Quy trình biên dịch của TokenVector là pipeline đa tầng (multi-stage),
 +---------+---------+
 | Standalone (.exe) |  <-- PE binary siêu nhẹ, zero CRT/Python dependency
 +-------------------+
-2. Pipeline Stages
+## 2. Pipeline Stages
 Stage 1: Lexical Analysis (Lexer)
 Đọc file mã nguồn .tkv dưới dạng UTF-8 stream.
 
@@ -66,7 +65,7 @@ DOS
 ilasm /exe /output:output.exe source.il
 Không nhúng interpreter hoặc runtime nặng, tạo ra nhị phân cực nhẹ (~20-30 KB).
 
-3. Core Design Principles
+## 3. Core Design Principles
 Zero Heavy Dependencies: Loại bỏ hoàn toàn sự phụ thuộc vào Python interpreter hoặc Visual C++ Redistributable khi chạy ứng dụng cuối.
 
 Transparent Output: File trung gian .il là mã nguồn mở dạng text, cho phép lập trình viên kiểm tra, audit bảo mật và debug trực tiếp chỉ lệnh assembly trước khi build ra file nhị phân.
