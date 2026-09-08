@@ -44,7 +44,7 @@ ldc.i4.1
 stloc.2
 ldstr "Native TokenVector Executable"
 stloc.3
-3. Control Flow ConstructsKhối điều kiện if / else (.tkv)Plaintextif x > 100:
+3. Control Flow Constructs🔹 Khối điều kiện if / else (.tkv)Plaintextif x > 100:
     print("Greater")
 else:
     print("Smaller or Equal")
@@ -58,7 +58,7 @@ IL_ELSE_0001:
 ldstr "Smaller or Equal"
 call void [mscorlib]System.Console::WriteLine(string)
 IL_EXIT_0001:
-Vòng lặp while (.tkv)Plaintextcount: int = 0
+🔹 Vòng lặp while (.tkv)Plaintextcount: int = 0
 while count < 10:
     count = count + 1
 4. Function Signatures & Calling ConventionsMọi hàm trong TokenVector được biên dịch thành phương thức tĩnh (static) nhằm tối ưu tốc độ gọi lệnh và kích thước nhị phân.Plaintextdef add(a: int, b: int) -> int:
