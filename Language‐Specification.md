@@ -44,11 +44,20 @@ ldc.i4.1
 stloc.2
 ldstr "Native TokenVector Executable"
 stloc.3
-3. Control Flow Constructs🔹 Khối điều kiện if / else (.tkv)Plaintextif x > 100:
+```
+
+## 3. Control Flow Constructs
+
+🔹 Khối điều kiện if / else (.tkv)
+```
+if x > 100:
     print("Greater")
 else:
     print("Smaller or Equal")
-Cấu trúc CIL phát sinh:Code snippetldloc.0
+```
+Cấu trúc CIL phát sinh:
+```
+Code snippetldloc.0
 ldc.i4.s 100
 ble.s IL_ELSE_0001
 ldstr "Greater"
@@ -58,16 +67,29 @@ IL_ELSE_0001:
 ldstr "Smaller or Equal"
 call void [mscorlib]System.Console::WriteLine(string)
 IL_EXIT_0001:
-🔹 Vòng lặp while (.tkv)Plaintextcount: int = 0
+```
+
+🔹 Vòng lặp while (.tkv):
+```
+count: int = 0
 while count < 10:
     count = count + 1
-4. Function Signatures & Calling ConventionsMọi hàm trong TokenVector được biên dịch thành phương thức tĩnh (static) nhằm tối ưu tốc độ gọi lệnh và kích thước nhị phân.Plaintextdef add(a: int, b: int) -> int:
+```
+
+## 4. Function Signatures & Calling Conventions
+Mọi hàm trong TokenVector được biên dịch thành phương thức tĩnh (static) nhằm tối ưu tốc độ gọi lệnh và kích thước nhị phân.
+
+```
+def add(a: int, b: int) -> int:
     return a + b
 
 def main() -> void:
     result: int = add(15, 27)
     print(result)
-Tương đương CIL Backend:Code snippet.method public static int32 add(int32 a, int32 b) cil managed
+```
+Tương đương CIL Backend:
+```
+.method public static int32 add(int32 a, int32 b) cil managed
 {
     .maxstack 2
     ldarg.0
@@ -75,8 +97,13 @@ Tương đương CIL Backend:Code snippet.method public static int32 add(int32 a
     add
     ret
 }
-5. Direct Win32 Interoperability (P/Invoke)TokenVector hỗ trợ gọi trực tiếp các API của hệ điều hành Windows thông qua P/Invoke mà không phụ thuộc vào bất kỳ runtime phụ trợ nào:Plaintextextern def MessageBoxA(hwnd: int, text: str, title: str, uType: int) -> int:
+```
+## 5. Direct Win32 Interoperability (P/Invoke)
+TokenVector hỗ trợ gọi trực tiếp các API của hệ điều hành Windows thông qua P/Invoke mà không phụ thuộc vào bất kỳ runtime phụ trợ nào:
+```
+extern def MessageBoxA(hwnd: int, text: str, title: str, uType: int) -> int:
     from "user32.dll"
 
 def show_alert() -> void:
     MessageBoxA(0, "Operation Completed!", "TokenVector", 0)
+```
