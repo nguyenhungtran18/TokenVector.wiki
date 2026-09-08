@@ -68,11 +68,17 @@ Quy trình biên dịch của TokenVector là pipeline đa tầng (multi-stage),
   ```cmd
   ilasm /exe /output:tv-downloader.exe output.il
 
-Zero Dependency: Nhị phân đầu ra chạy độc lập (Standalone), không cần cài đặt Python interpreter hay runtime bên thứ ba, kích thước chỉ ~20–30 KB.
+* **Zero Dependency: Nhị phân đầu ra chạy độc lập (Standalone), không cần cài đặt Python interpreter hay runtime bên thứ ba, kích thước chỉ ~20–30 KB.
 
 ## 3. Core Design Principles
-Zero Heavy Dependencies: Loại bỏ hoàn toàn sự phụ thuộc vào Python interpreter hoặc Visual C++ Redistributable khi chạy ứng dụng cuối.
+### ⚡ 1. Zero Heavy Dependencies (Độc lập tuyệt đối)
+Loại bỏ hoàn toàn sự phụ thuộc vào các runtime cồng kềnh hoặc Visual C++ Redistributable. Binary đầu ra là mã thực thi PE gốc siêu nhẹ, có thể chạy ngay trên mọi máy tính Windows mà không cần cài đặt môi trường phụ trợ.
 
-Transparent Output: File trung gian .il là mã nguồn mở dạng text, cho phép lập trình viên kiểm tra, audit bảo mật và debug trực tiếp chỉ lệnh assembly trước khi build ra file nhị phân.
+### 🔍 2. Transparent & Auditable Pipeline (Minh bạch mã nguồn)
+Không tạo ra "hộp đen" nhị phân bí mật. File trung gian `.il` là mã nguồn assembly dạng text hoàn chỉnh, cho phép lập trình viên kiểm tra, audit bảo mật, đo lường stack footprint và debug trực tiếp từng chỉ lệnh trước khi đóng gói thành `.exe`.
 
-Direct Interop: Hỗ trợ liên kết trực tiếp với các thư viện native qua cơ chế P/Invoke (user32.dll, kernel32.dll), mở rộng khả năng xây dựng GUI và hệ thống cấp thấp.
+### 🧩 3. Direct Native Interoperability (Giao tiếp Win32 gốc)
+Tích hợp sẵn khả năng gọi trực tiếp các thư viện Win32 OS qua cơ chế P/Invoke (`user32.dll`, `kernel32.dll`). Điều này cho phép xây dựng GUI native, thao tác bộ nhớ và quản lý tiến trình hệ thống cấp thấp mà không chịu chi phí trung gian.
+
+### 🎯 4. Deterministic Single-Pass Architecture (Biên dịch xác định)
+Cấu trúc Parser và Code Generator một chiều (Single-pass), loại bỏ hoàn toàn backtracking. Quá trình biên dịch đạt tốc độ cận tức thì (near-instant compilation) và luôn đảm bảo cùng một file nguồn sẽ cho ra kết quả nhị phân giống hệt nhau.
