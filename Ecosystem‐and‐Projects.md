@@ -19,17 +19,19 @@ Hệ sinh thái các công cụ, ứng dụng thực tế và thư viện chuẩ
 
 ---
 
-## 2. Standard Runtime & Core Modules
+## 2. Standard Type System & Base Library Interop
 
-Hệ sinh thái TokenVector cung cấp các module tích hợp sẵn giúp lập trình viên thao tác cấp thấp:
+TokenVector không sử dụng runtime trung gian cồng kềnh hay các module wrapper bên ngoài. Thay vào đó, compiler biên dịch mã nguồn `.tkv` trực tiếp thành các chỉ lệnh gọi trực tiếp đến **.NET Base Class Library (BCL)** và **Windows Native APIs**:
 
-* **`tkv.sys` (System & Win32 Interop):**
-  * Bao bọc các API cấp thấp của hệ điều hành Windows qua cơ chế gọi P/Invoke trực tiếp.
-  * Thao tác I/O tập tin tốc độ cao, quản lý bộ nhớ tiến trình và thông báo hệ thống.
-* **`tkv.net` (Lightweight Networking):**
-  * Bộ điều khiển HTTP request tinh gọn, hỗ trợ tải tài nguyên stream và phân tích chuỗi dữ liệu mà không kéo theo thư viện bên thứ ba.
-* **`tkv.str` (String & Text Processing):**
-  * Tối ưu hóa chuỗi ký tự trên Common Intermediate Language (CIL), xử lý trích xuất văn bản UTF-8/Unicode cho các tác vụ xử lý phụ đề.
+* **Primitive CTS Types (`mscorlib`):**
+  * Tích hợp trực tiếp kiểu dữ liệu gốc của .NET: `System.Int32`, `System.Int64`, `System.String`, `System.Boolean`.
+  * Không tốn chi phí boxing/unboxing, không cấp phát heap thừa cho các kiểu nguyên thủy.
+* **Direct Win32 P/Invoke Subsystem:**
+  * Khai báo hàm ngoại vi thông qua từ khóa `extern def` để gọi trực tiếp các thư viện Win32 DLL (`user32.dll`, `kernel32.dll`, `gdi32.dll`).
+  * Cho phép dựng GUI native và xử lý message loop của Windows mà không cần framework đồ họa nặng.
+* **Stream & Networking Access:**
+  * Phát sinh các chỉ lệnh `call` / `callvirt` trực tiếp tới các phương thức của `System.Net` và `System.IO` có sẵn trong môi trường Windows.
+  * Tối ưu hóa tốc độ I/O và đảm bảo dung lượng file thực thi đầu ra đạt kích thước siêu nhẹ (~28 KB).
 
 ---
 
